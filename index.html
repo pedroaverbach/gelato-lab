@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Gelato Lab</title>
+  <meta name="theme-color" content="#faf9f5" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png?v=9" />
+  <link rel="apple-touch-icon" href="icon-192.png?v=9" />
+  <link rel="stylesheet" href="app.css?v=9" />
+</head>
+<body>
+  <div id="app"></div>
+
+  <nav class="tabs" aria-label="Navegação principal">
+    <div class="inner">
+      <button data-nav="recipes" aria-label="Receitas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3a4 4 0 0 1 8 0c2.2.5 4 2.1 4 4.5 0 1.9-1.2 3.5-3 4V21H7V11.5c-1.8-.5-3-2.1-3-4C4 5.1 5.8 3.5 8 3z"/><path d="M10 15v3M14 15v3"/></svg>
+        Receitas
+      </button>
+      <button data-nav="ingredients" aria-label="Ingredientes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M8 3v6l-4.5 8.5A2 2 0 0 0 5.3 21h13.4a2 2 0 0 0 1.8-3.5L16 9V3"/><path d="M7 14h10"/></svg>
+        Ingredientes
+      </button>
+      <button data-nav="targets" aria-label="Alvos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8" fill="currentColor"/></svg>
+        Alvos
+      </button>
+      <button data-nav="logs" aria-label="Testes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5.5L4.8 18a2 2 0 0 0 1.8 3h10.8a2 2 0 0 0 1.8-3L14 8.5V3"/><path d="M7.5 14h9"/><circle cx="11" cy="17.5" r="0.8" fill="currentColor"/></svg>
+        Testes
+      </button>
+      <button data-nav="more" aria-label="Mais">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></svg>
+        Mais
+      </button>
+    </div>
+  </nav>
+
+  <div id="toast" role="status"></div>
+
+  <!-- ?v=N força o navegador a buscar a versão nova após cada atualização -->
+  <script src="data.js?v=9"></script>
+  <script src="calc.js?v=9"></script>
+  <script src="suggest.js?v=9"></script>
+  <script src="app.js?v=9"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+    }
+  </script>
+</body>
+</html>

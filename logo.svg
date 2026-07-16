@@ -1,0 +1,40 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Gelato Lab — frasco roxo de contorno com soft-serve lavanda -->
+  <rect width="512" height="512" fill="#faf9f7"/>
+  <defs>
+    <clipPath id="corpo">
+      <path d="M232 150 h48 v78 l76 132 a26 26 0 0 1 -23 39 H179 a26 26 0 0 1 -23 -39 l76 -132 Z"/>
+    </clipPath>
+  </defs>
+  <!-- soft-serve: silhueta arredondada em camadas -->
+  <path d="M204 152
+           Q188 122 218 104
+           Q206 76 240 64
+           Q240 38 268 34
+           Q294 30 292 56
+           Q312 64 304 92
+           Q324 108 306 132
+           Q314 144 310 152 Z" fill="#c3a9e0"/>
+  <!-- vãos claros diagonais entre as camadas -->
+  <path d="M218 104 Q252 92 292 56" stroke="#faf9f7" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <path d="M240 64 Q262 56 268 34" stroke="#faf9f7" stroke-width="0" fill="none"/>
+  <path d="M206 132 Q254 122 304 92" stroke="#faf9f7" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <!-- líquido lavanda -->
+  <g clip-path="url(#corpo)">
+    <path d="M150 322 c26 -18 52 12 78 0 s52 12 78 0 l60 0 0 90 -240 0 Z" fill="#c3a9e0"/>
+    <circle cx="216" cy="352" r="13" fill="#faf9f7"/>
+  </g>
+  <!-- bolhas -->
+  <circle cx="250" cy="294" r="8" fill="#c3a9e0"/>
+  <circle cx="276" cy="272" r="6" fill="#c3a9e0"/>
+  <!-- graduação (dentro do corpo, à direita) -->
+  <g stroke="#4b2a72" stroke-width="9" stroke-linecap="round">
+    <line x1="250" y1="252" x2="286" y2="252"/>
+    <line x1="264" y1="280" x2="300" y2="280"/>
+    <line x1="278" y1="308" x2="314" y2="308"/>
+  </g>
+  <!-- contorno do frasco -->
+  <path d="M232 150 h48 v78 l76 132 a26 26 0 0 1 -23 39 H179 a26 26 0 0 1 -23 -39 l76 -132 Z"
+        fill="none" stroke="#4b2a72" stroke-width="17" stroke-linejoin="round"/>
+  <path d="M220 150 h72" stroke="#4b2a72" stroke-width="17" stroke-linecap="round"/>
+</svg>
