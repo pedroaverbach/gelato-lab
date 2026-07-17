@@ -101,11 +101,11 @@ const SEED_INGREDIENTS = [
 ];
 
 const SEED_TARGETS = [
-  { tipo: 'Gelato iogurte', gorduraMin: 0.06, gorduraMax: 0.09, solidosMin: 0.34, solidosMax: 0.39, acucaresMin: 0.16, acucaresMax: 0.21, msnfMin: 0.09, msnfMax: 0.12, pacMin: 230, pacMax: 280, podMin: 150, podMax: 185, nota: 'Seu alvo atual: fresco, ácido, cremoso, não pesado. Teto de MSNF em 12%: acima disso a lactose pode cristalizar (arenosidade).' },
-  { tipo: 'Gelato leite/creme', gorduraMin: 0.07, gorduraMax: 0.11, solidosMin: 0.36, solidosMax: 0.42, acucaresMin: 0.16, acucaresMax: 0.22, msnfMin: 0.08, msnfMax: 0.12, pacMin: 230, pacMax: 285, podMin: 155, podMax: 190, nota: 'Base láctea clássica.' },
-  { tipo: 'Sorbet fruta', gorduraMin: 0, gorduraMax: 0.02, solidosMin: 0.28, solidosMax: 0.34, acucaresMin: 0.21, acucaresMax: 0.3, msnfMin: 0, msnfMax: 0.03, pacMin: 250, pacMax: 330, podMin: 180, podMax: 230, nota: 'Mais PAC para compensar água/fruta; sem gordura.' },
-  { tipo: 'Gelato fruta com leite', gorduraMin: 0.03, gorduraMax: 0.07, solidosMin: 0.32, solidosMax: 0.38, acucaresMin: 0.17, acucaresMax: 0.23, msnfMin: 0.05, msnfMax: 0.11, pacMin: 240, pacMax: 300, podMin: 160, podMax: 205, nota: 'Para cupuaçu, manga, bacuri com base láctea.' },
-  { tipo: 'Gelato chocolate', gorduraMin: 0.06, gorduraMax: 0.1, solidosMin: 0.38, solidosMax: 0.43, acucaresMin: 0.16, acucaresMax: 0.22, msnfMin: 0.08, msnfMax: 0.12, pacMin: 240, pacMax: 300, podMin: 160, podMax: 205, nota: 'Sólidos de cacau pedem mais sólidos totais e PAC (referências: Underbelly/escola italiana); gordura inclui manteiga de cacau.' },
+  { tipo: 'Gelato iogurte', gorduraMin: 0.06, gorduraMax: 0.09, solidosMin: 0.34, solidosMax: 0.39, acucaresMin: 0.16, acucaresMax: 0.21, msnfMin: 0.09, msnfMax: 0.12, pacMin: 230, pacMax: 280, podMin: 135, podMax: 165, nota: 'Seu alvo atual: fresco, ácido, cremoso, não pesado. Teto de MSNF em 12%: acima disso a lactose pode cristalizar (arenosidade).' },
+  { tipo: 'Gelato leite/creme', gorduraMin: 0.07, gorduraMax: 0.11, solidosMin: 0.36, solidosMax: 0.42, acucaresMin: 0.16, acucaresMax: 0.22, msnfMin: 0.08, msnfMax: 0.12, pacMin: 230, pacMax: 285, podMin: 140, podMax: 170, nota: 'Base láctea clássica.' },
+  { tipo: 'Sorbet fruta', gorduraMin: 0, gorduraMax: 0.02, solidosMin: 0.28, solidosMax: 0.34, acucaresMin: 0.21, acucaresMax: 0.3, msnfMin: 0, msnfMax: 0.03, pacMin: 250, pacMax: 330, podMin: 165, podMax: 215, nota: 'Mais PAC para compensar água/fruta; sem gordura.' },
+  { tipo: 'Gelato fruta com leite', gorduraMin: 0.03, gorduraMax: 0.07, solidosMin: 0.32, solidosMax: 0.38, acucaresMin: 0.17, acucaresMax: 0.23, msnfMin: 0.05, msnfMax: 0.11, pacMin: 240, pacMax: 300, podMin: 145, podMax: 185, nota: 'Para cupuaçu, manga, bacuri com base láctea.' },
+  { tipo: 'Gelato chocolate', gorduraMin: 0.06, gorduraMax: 0.1, solidosMin: 0.38, solidosMax: 0.43, acucaresMin: 0.16, acucaresMax: 0.22, msnfMin: 0.08, msnfMax: 0.12, pacMin: 240, pacMax: 300, podMin: 145, podMax: 185, nota: 'Sólidos de cacau pedem mais sólidos totais e PAC (referências: Underbelly/escola italiana); gordura inclui manteiga de cacau.' },
 ];
 
 // Diagnóstico de defeitos: sintoma → causa provável → correção na fórmula.

@@ -75,6 +75,15 @@ const METRIC_DEFS = [
   { key: 'pod', label: 'POD', unit: 'índice', kind: 'idx', alvo: ['podMin', 'podMax'] },
 ];
 
+// Métricas julgadas contra o alvo: tudo na base (é ela que congela na máquina),
+// EXCETO o POD, avaliado no produto final com variegato — doçura é do que se come.
+function judgedMetrics(itens, ingredients) {
+  const base = computeMetrics(itens, ingredients, 'base');
+  if (!base) return null;
+  const fin = computeMetrics(itens, ingredients, 'final');
+  return { ...base, pod: fin ? fin.pod : base.pod };
+}
+
 function metricStatus(value, def, target) {
   if (!def.alvo || !target) return 'info';
   const min = target[def.alvo[0]];

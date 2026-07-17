@@ -27,6 +27,23 @@ function migrateDb(stored) {
   for (const t of SEED_TARGETS) {
     if (!haveT.has(t.tipo)) stored.targets.push(JSON.parse(JSON.stringify(t)));
   }
+  // migração 2 (v10): POD passou a ser avaliado no produto final e as faixas
+  // desceram (preferência por menos doce). Só mexe se o usuário não tinha editado.
+  if (!stored._mig || stored._mig < 2) {
+    const antigos = {
+      'Gelato iogurte': [150, 185], 'Gelato leite/creme': [155, 190], 'Sorbet fruta': [180, 230],
+      'Gelato fruta com leite': [160, 205], 'Gelato chocolate': [160, 205],
+    };
+    for (const t of stored.targets) {
+      const old = antigos[t.tipo];
+      const novo = SEED_TARGETS.find((s) => s.tipo === t.tipo);
+      if (old && novo && t.podMin === old[0] && t.podMax === old[1]) {
+        t.podMin = novo.podMin;
+        t.podMax = novo.podMax;
+      }
+    }
+    stored._mig = 2;
+  }
   return stored;
 }
 
@@ -143,7 +160,7 @@ function renderRecipes() {
   let html = `
     <div class="screen-head">
       <div>
-        <div class="brand"><img src="icon-192.png?v=9" alt="" /><span class="eyebrow">Gelato Lab</span></div>
+        <div class="brand"><img src="icon-192.png?v=10" alt="" /><span class="eyebrow">Gelato Lab</span></div>
         <h1>Receitas</h1>
       </div>
       <button class="btn primary" data-action="new-recipe">+ Nova</button>
@@ -157,7 +174,7 @@ function renderRecipes() {
     html += `<div class="empty"><h3>Nenhuma receita ainda</h3><p>Toque em “+ Nova” para formular a primeira.</p></div>`;
   }
   for (const r of sorted) {
-    const m = computeMetrics(r.itens, db.ingredients, 'base');
+    const m = judgedMetrics(r.itens, db.ingredients);
     const target = db.targets.find((t) => t.tipo === r.tipo);
     let badges = '';
     if (m && target) {
@@ -234,8 +251,8 @@ function renderEditor() {
       </div>
       <div id="metrics-panel"></div>
       <p class="note" style="margin:10px 0 0">${editorScope === 'base'
-        ? 'Os alvos valem para a base que vai à sorveteira — o variegato entra só no envase.'
-        : 'Visão informativa do pote completo, com o variegato incluído.'}</p>
+        ? 'Os alvos valem para a base que vai à sorveteira — exceto o POD, avaliado no pote completo: doçura é do produto que se come.'
+        : 'Visão do pote completo. O POD é avaliado aqui; as demais métricas são informativas (a física do congelamento é da base).'}</p>
     </div>
 
     <div class="section-title"><h2>Sugestões</h2><span class="hint">calculadas sobre a base</span></div>
@@ -272,7 +289,7 @@ function renderStickyBar() {
   const bar = document.getElementById('sticky-metrics');
   const r = currentRecipe();
   if (!bar || !r) return;
-  const m = computeMetrics(r.itens, db.ingredients, 'base');
+  const m = judgedMetrics(r.itens, db.ingredients);
   const target = db.targets.find((t) => t.tipo === r.tipo);
   if (!m || !target) { bar.innerHTML = '<span class="chip">sem ingredientes</span>'; return; }
   let fora = 0;
@@ -294,20 +311,26 @@ function renderMetricsPanel() {
   const panel = document.getElementById('metrics-panel');
   if (!r || !panel) return;
   const m = computeMetrics(r.itens, db.ingredients, editorScope);
-  const target = editorScope === 'base' ? db.targets.find((t) => t.tipo === r.tipo) : null;
+  const targetObj = db.targets.find((t) => t.tipo === r.tipo) || null;
+  const target = editorScope === 'base' ? targetObj : null;
+  const mFinal = computeMetrics(r.itens, db.ingredients, 'final');
   if (!m) {
     panel.innerHTML = `<p class="note">Adicione ingredientes para ver os índices.</p>`;
     return;
   }
   let html = '';
   for (const def of METRIC_DEFS) {
-    const v = m[def.key];
-    const st = metricStatus(v, def, target);
+    // POD é julgado no produto final (doçura do que se come), nas duas visões
+    const isPod = def.key === 'pod';
+    const v = isPod ? (mFinal || m).pod : m[def.key];
+    const rowTarget = isPod ? targetObj : target;
+    const label = isPod ? 'POD — final c/ variegato' : def.label;
+    const st = metricStatus(v, def, rowTarget);
     const cls = st === 'ok' ? 'ok' : st === 'info' ? 'info' : 'fora';
     let track = '';
-    if (def.alvo && target) {
-      const min = target[def.alvo[0]];
-      const max = target[def.alvo[1]];
+    if (def.alvo && rowTarget) {
+      const min = rowTarget[def.alvo[0]];
+      const max = rowTarget[def.alvo[1]];
       const pad = Math.max((max - min) * 0.7, def.kind === 'idx' ? 10 : 0.01);
       const lo = Math.max(0, min - pad);
       const hi = max + pad;
@@ -321,10 +344,10 @@ function renderMetricsPanel() {
         </div>`;
     }
     html += `
-      <div class="gauge ${def.alvo && target ? '' : 'info-only'}">
+      <div class="gauge ${def.alvo && rowTarget ? '' : 'info-only'}">
         <div class="top">
-          <span class="name">${def.label}</span>
-          <span class="range num">${target ? fmtRange(target, def) : ''}</span>
+          <span class="name">${label}</span>
+          <span class="range num">${rowTarget ? fmtRange(rowTarget, def) : ''}</span>
           <span class="val num ${cls}">${fmtMetric(v, def)}</span>
         </div>
         ${track}
@@ -389,7 +412,7 @@ function renderSuggestions() {
   const panel = document.getElementById('sug-panel');
   if (!r || !panel) return;
   const target = db.targets.find((t) => t.tipo === r.tipo);
-  const m = computeMetrics(r.itens, db.ingredients, 'base');
+  const m = judgedMetrics(r.itens, db.ingredients);
   if (!m || !target) {
     panel.innerHTML = `<div class="card"><p class="note" style="margin:0">Defina um tipo-alvo e adicione ingredientes para receber sugestões.</p></div>`;
     return;
@@ -807,7 +830,7 @@ function renderLogEdit() {
         <span class="badge num">Açúc. ${fmt(mets.acucares * 100, 1)}%</span>
         <span class="badge num">MSNF ${fmt(mets.msnf * 100, 1)}%</span>
         <span class="badge num">PAC ${fmt(mets.pac, 0)}</span>
-        <span class="badge num">POD ${fmt(mets.pod, 0)}</span>
+        <span class="badge num">POD final ${fmt(mets.pod, 0)}</span>
       </div>` : ''}
     </div>`;
   } else if (!isNew) {
@@ -859,7 +882,7 @@ function renderMore() {
     </div>
     <div class="card">
       <h3>Método</h3>
-      <p class="note" style="margin:6px 0 0">Cálculos da planilha Gelato Lab Averbach com uma correção científica: no PAC a lactose vale 1,0 (mesma massa molar da sacarose — Corvitto/Underbelly); no POD ela segue 0,16. Demais coeficientes: sacarose 1,0 · dextrose 1,9/0,7 · outros açúcares por ingrediente. MSNF = proteína + lactose + cinzas. Estimativas de dureza usam depressão do ponto de congelamento (ΔTf = 1,86·molalidade) — modelo simplificado. Composições são estimativas técnicas (USDA/TBCA/rótulos), boas para gelato artesanal.</p>
+      <p class="note" style="margin:6px 0 0">Cálculos da planilha Gelato Lab Averbach com uma correção científica: no PAC a lactose vale 1,0 (mesma massa molar da sacarose — Corvitto/Underbelly); no POD ela segue 0,16. Demais coeficientes: sacarose 1,0 · dextrose 1,9/0,7 · outros açúcares por ingrediente. MSNF = proteína + lactose + cinzas. O POD é avaliado no produto final (com variegato) — doçura é do que se come; as demais métricas na base — são elas que governam o congelamento na máquina. Faixas de POD calibradas para doçura moderada (entre a escola italiana e a Underbelly). Estimativas de dureza usam depressão do ponto de congelamento (ΔTf = 1,86·molalidade) — modelo simplificado. Composições são estimativas técnicas (USDA/TBCA/rótulos).</p>
     </div>`;
 }
 
@@ -988,7 +1011,7 @@ app.addEventListener('click', (e) => {
         clean.snapshot = {
           tipo: rec.tipo,
           itens: JSON.parse(JSON.stringify(rec.itens)),
-          metricas: computeMetrics(rec.itens, db.ingredients, 'base'),
+          metricas: judgedMetrics(rec.itens, db.ingredients), // POD já no final
         };
       }
       clean.id = uid(); db.logs.push(clean);

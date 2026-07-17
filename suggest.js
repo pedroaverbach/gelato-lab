@@ -61,7 +61,7 @@ function applyMove(itens, move) {
 // ---------------------------------------------------------------------------
 function optimizeRecipe(recipe, ingredients, targets) {
   const target = targets.find((t) => t.tipo === recipe.tipo);
-  const before = computeMetrics(recipe.itens, ingredients, 'base');
+  const before = judgedMetrics(recipe.itens, ingredients);
   if (!target || !before) return null;
 
   const isSorbet = /sorbet/i.test(recipe.tipo);
@@ -87,7 +87,7 @@ function optimizeRecipe(recipe, ingredients, targets) {
     changes: levers.filter((n) => Math.abs(d[n]) > 1e-9).map((n) => ({ nome: n, delta: d[n] })),
   });
   const loss = (d) => {
-    const m = computeMetrics(applyMove(recipe.itens, toMove(d)), ingredients, 'base');
+    const m = judgedMetrics(applyMove(recipe.itens, toMove(d)), ingredients);
     if (!m) return 1e9;
     let L = 0;
     for (const def of METR) {
@@ -166,7 +166,7 @@ function optimizeRecipe(recipe, ingredients, targets) {
   }
 
   const move = { type: 'multi', changes };
-  const after = computeMetrics(applyMove(recipe.itens, move), ingredients, 'base');
+  const after = judgedMetrics(applyMove(recipe.itens, move), ingredients);
   if (!after) return null;
   const effects = [];
   let foraDepois = 0;
@@ -182,7 +182,7 @@ function optimizeRecipe(recipe, ingredients, targets) {
 // Resolve x (gramas) por bissecção para levar metricKey até targetVal.
 function solveMove(itens, ingredients, makeMove, metricKey, targetVal, xMax) {
   const f = (x) => {
-    const m = computeMetrics(applyMove(itens, makeMove(x)), ingredients, 'base');
+    const m = judgedMetrics(applyMove(itens, makeMove(x)), ingredients);
     return m ? m[metricKey] : NaN;
   };
   const f0 = f(0);
@@ -217,7 +217,7 @@ function targetMid(target, defAlvo) {
 // Gera as sugestões para uma receita.
 function buildSuggestions(recipe, ingredients, targets) {
   const target = targets.find((t) => t.tipo === recipe.tipo);
-  const before = computeMetrics(recipe.itens, ingredients, 'base');
+  const before = judgedMetrics(recipe.itens, ingredients);
   if (!target || !before) return [];
 
   const status = {};
@@ -331,7 +331,7 @@ function buildSuggestions(recipe, ingredients, targets) {
       if (sol && sol.x >= 0.5) {
         let x = sol.x;
         let capped = false;
-        const after = computeMetrics(applyMove(recipe.itens, makeMilk(x)), ingredients, 'base');
+        const after = judgedMetrics(applyMove(recipe.itens, makeMilk(x)), ingredients);
         if (after && target.msnfMax != null && after.msnf > target.msnfMax) {
           // mira 99,5% do teto para o arredondamento não deixar a métrica no limite
           const cap = solveMove(recipe.itens, ingredients, makeMilk, 'msnf', target.msnfMax * 0.995, x);
@@ -382,7 +382,7 @@ function buildSuggestions(recipe, ingredients, targets) {
 
   // Simula cada sugestão e anexa o antes/depois
   for (const s of merged) {
-    const after = computeMetrics(applyMove(recipe.itens, s.move), ingredients, 'base');
+    const after = judgedMetrics(applyMove(recipe.itens, s.move), ingredients);
     s.effects = [];
     for (const def of METRIC_DEFS) {
       if (!def.alvo) continue;
