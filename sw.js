@@ -1,7 +1,7 @@
 // Service worker: deixa o app funcionar offline.
 // Ao publicar uma versão nova, mude CACHE para forçar a atualização.
-const CACHE = 'gelato-lab-v11';
-const ASSETS = ['./', 'index.html', 'app.css?v=11', 'app.js?v=11', 'calc.js?v=11', 'suggest.js?v=11', 'data.js?v=11', 'manifest.webmanifest', 'icon-192.png?v=11', 'icon-512.png?v=11'];
+const CACHE = 'gelato-lab-v12';
+const ASSETS = ['./', 'index.html', 'app.css?v=12', 'app.js?v=12', 'calc.js?v=12', 'suggest.js?v=12', 'data.js?v=12', 'manifest.webmanifest', 'icon-192.png?v=12', 'icon-512.png?v=12'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));

@@ -68,7 +68,7 @@ function optimizeRecipe(recipe, ingredients, targets) {
   // Alavancas neutras de sabor: não mexem no perfil da receita, só no balanço.
   const levers = (isSorbet
     ? ['Sacarose', 'Dextrose monohidratada', 'Frutose', 'Glicose em pó DE40', 'Maltodextrina', 'Água']
-    : ['Sacarose', 'Dextrose monohidratada', 'Frutose', 'Glicose em pó DE40', 'Maltodextrina', 'Leite em pó desnatado', 'Água']
+    : ['Sacarose', 'Dextrose monohidratada', 'Frutose', 'Glicose em pó DE40', 'Maltodextrina', 'Leite em pó desnatado', 'Whey protein isolado', 'Eritritol', 'Água']
   ).filter((n) => ingredientByName(ingredients, n))
     // despensa: alavanca só entra se o ingrediente está disponível OU já na receita (para reduzir)
     .filter((n) => estaDisponivel(ingredients, n) || baseGrams(recipe.itens, n) > 0);
@@ -370,6 +370,14 @@ function buildSuggestions(recipe, ingredients, targets) {
   }
   if (status.gordura === 'alto') {
     pushAdd('gordura', 'Leite desnatado (médio)', 'Gordura acima do alvo: diluir com leite desnatado.');
+  }
+  if (status.proteina === 'baixo') {
+    pushAdd('proteina', 'Whey protein isolado',
+      'Proteína abaixo do alvo: whey isolado sobe proteína quase sem gordura nem açúcar — entra frio, e excesso deixa borrachudo.');
+  }
+  if (status.proteina === 'alto') {
+    pushReduce('proteina', 'Whey protein isolado',
+      'Proteína acima do alvo: proteína demais liga água demais e a textura fica borrachuda.');
   }
 
   // Mescla sugestões com o mesmo movimento (ex.: a mesma troca corrige PAC e POD)

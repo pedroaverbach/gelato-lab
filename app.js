@@ -44,6 +44,14 @@ function migrateDb(stored) {
     }
     stored._mig = 2;
   }
+  // migração 3 (v12): receitas-modelo novas (FIT e bebê) entram se ainda não existem
+  if (!stored._mig || stored._mig < 3) {
+    const haveR = new Set(stored.recipes.map((r) => r.id));
+    for (const r of SEED_RECIPES) {
+      if (!haveR.has(r.id)) stored.recipes.push(JSON.parse(JSON.stringify(r)));
+    }
+    stored._mig = 3;
+  }
   return stored;
 }
 
@@ -78,6 +86,7 @@ function fmt(n, dec) {
 function fmtMetric(value, def) {
   if (def.kind === 'pct') return fmt(value * 100, 1) + '%';
   if (def.kind === 'idx') return fmt(value, 0);
+  if (def.kind === 'kcal') return fmt(value, 0) + ' kcal/100g';
   return fmt(value, 0) + ' g';
 }
 function fmtRange(target, def) {
@@ -160,7 +169,7 @@ function renderRecipes() {
   let html = `
     <div class="screen-head">
       <div>
-        <div class="brand"><img src="icon-192.png?v=11" alt="" /><span class="eyebrow">Gelato Lab</span></div>
+        <div class="brand"><img src="icon-192.png?v=12" alt="" /><span class="eyebrow">Gelato Lab</span></div>
         <h1>Receitas</h1>
       </div>
       <button class="btn primary" data-action="new-recipe">+ Nova</button>
@@ -713,6 +722,7 @@ function renderIngEdit() {
 
 // ---------- tela: alvos ----------
 const TARGET_FIELDS = [
+  ['proteinaMin', 'proteinaMax', 'Proteína', 'pct'],
   ['gorduraMin', 'gorduraMax', 'Gordura', 'pct'],
   ['solidosMin', 'solidosMax', 'Sólidos totais', 'pct'],
   ['acucaresMin', 'acucaresMax', 'Açúcares', 'pct'],
@@ -733,6 +743,7 @@ function renderTargets() {
   db.targets.forEach((t, ti) => {
     html += `<div class="card"><h3 style="margin-bottom:10px">${esc(t.tipo)}</h3>`;
     for (const [kMin, kMax, lbl, kind] of TARGET_FIELDS) {
+      if (t[kMin] == null || t[kMax] == null) continue; // alvo não usado neste tipo
       const mult = kind === 'pct' ? 100 : 1;
       html += `
         <div class="grid-3" style="align-items:center; margin-bottom:6px">
@@ -887,7 +898,7 @@ function renderMore() {
     </div>
     <div class="card">
       <h3>Método</h3>
-      <p class="note" style="margin:6px 0 0">Cálculos da planilha Gelato Lab Averbach com uma correção científica: no PAC a lactose vale 1,0 (mesma massa molar da sacarose — Corvitto/Underbelly); no POD ela segue 0,16. Demais coeficientes: sacarose 1,0 · dextrose 1,9/0,7 · outros açúcares por ingrediente. MSNF = proteína + lactose + cinzas. O POD é avaliado no produto final (com variegato) — doçura é do que se come; as demais métricas na base — são elas que governam o congelamento na máquina. Faixas de POD calibradas para doçura moderada (entre a escola italiana e a Underbelly). Estimativas de dureza usam depressão do ponto de congelamento (ΔTf = 1,86·molalidade) — modelo simplificado. Composições são estimativas técnicas (USDA/TBCA/rótulos).</p>
+      <p class="note" style="margin:6px 0 0">Cálculos da planilha Gelato Lab Averbach com uma correção científica: no PAC a lactose vale 1,0 (mesma massa molar da sacarose — Corvitto/Underbelly); no POD ela segue 0,16. Demais coeficientes: sacarose 1,0 · dextrose 1,9/0,7 · outros açúcares por ingrediente. MSNF = proteína + lactose + cinzas. O POD é avaliado no produto final (com variegato) — doçura é do que se come; as demais métricas na base — são elas que governam o congelamento na máquina. Faixas de POD calibradas para doçura moderada (entre a escola italiana e a Underbelly). Estimativas de dureza usam depressão do ponto de congelamento (ΔTf = 1,86·molalidade) — modelo simplificado. Calorias são estimadas por macros (9/4/4; polióis com valor próprio) e polióis contam em "açúcares totais" no balanço técnico, não como açúcar nutricional. Linha "Fruta pura (bebê)": sem açúcar e sem adoçantes para menores de 2 anos (SBP/OMS) — confirme com a pediatra. Composições são estimativas técnicas (USDA/TBCA/rótulos).</p>
     </div>`;
 }
 

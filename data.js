@@ -113,6 +113,15 @@ const SEED_INGREDIENTS = [
   { cat: 'Frutas', nome: 'Pera', agua: 0.84, gordura: 0.001, proteina: 0.004, lactose: 0, sacarose: 0.007, dextrose: 0.028, outrosAcucares: 0.064, outrosSolidos: 0.052, cinzas: 0.003, pacOutros: 1.9, podOutros: 1.7, densidade: 1.03, nota: 'USDA: acucares 9,8% = frutose 6,4 + glicose 2,8 + sacarose 0,7; fibra + sorbitol.' },
   { cat: 'Frutas', nome: 'Ameixa fresca', agua: 0.872, gordura: 0.003, proteina: 0.007, lactose: 0, sacarose: 0.016, dextrose: 0.051, outrosAcucares: 0.031, outrosSolidos: 0.025, cinzas: 0.004, pacOutros: 1.9, podOutros: 1.7, densidade: 1.03, nota: 'USDA: acucares 9,9% = glicose 5,1 + frutose 3,1 + sacarose 1,6.' },
   { cat: 'Frutas', nome: 'Coco (polpa fresca)', agua: 0.47, gordura: 0.335, proteina: 0.033, lactose: 0, sacarose: 0.055, dextrose: 0.004, outrosAcucares: 0.004, outrosSolidos: 0.09, cinzas: 0.01, pacOutros: 1.9, podOutros: 1.7, densidade: 0.97, nota: 'USDA: 47% agua, gordura 33,5%, fibra 9%; acucares quase todos sacarose.' },
+  // --- Adoçantes e proteicos (linha FIT / sem açúcar) — 2026-07-17 ---
+  // PAC pela fórmula da massa molar (342/MW): eritritol MW122→2,8; xilitol MW152→2,25; maltitol MW344→1,0
+  { cat: 'Adoçantes', nome: 'Eritritol', agua: 0, gordura: 0, proteina: 0, lactose: 0, sacarose: 0, dextrose: 0, outrosAcucares: 1, outrosSolidos: 0, cinzas: 0, pacOutros: 2.8, podOutros: 0.65, kcalOutros: 0.2, densidade: 0.8, disponivel: false, nota: 'Poliol quase sem caloria (0,2 kcal/g). PAC altíssimo (2,8): congela mole e dá sensação refrescante. Limite laxativo ~0,5 g/kg de peso/dia. Não usar para menores de 2 anos.' },
+  { cat: 'Adoçantes', nome: 'Xilitol', agua: 0, gordura: 0, proteina: 0, lactose: 0, sacarose: 0, dextrose: 0, outrosAcucares: 1, outrosSolidos: 0, cinzas: 0, pacOutros: 2.25, podOutros: 1, kcalOutros: 2.4, densidade: 0.8, disponivel: false, nota: 'Poliol com doçura igual à sacarose; 2,4 kcal/g; laxativo em excesso. ATENÇÃO: tóxico para cães. Não usar para menores de 2 anos.' },
+  { cat: 'Adoçantes', nome: 'Maltitol', agua: 0, gordura: 0, proteina: 0, lactose: 0, sacarose: 0, dextrose: 0, outrosAcucares: 1, outrosSolidos: 0, cinzas: 0, pacOutros: 1, podOutros: 0.9, kcalOutros: 2.4, densidade: 0.8, disponivel: false, nota: 'Poliol; comporta-se como a sacarose no congelamento, mas é o mais laxativo dos três. 2,4 kcal/g.' },
+  { cat: 'Adoçantes', nome: 'Stevia em pó (glicosídeos)', agua: 0, gordura: 0, proteina: 0, lactose: 0, sacarose: 0, dextrose: 0, outrosAcucares: 1, outrosSolidos: 0, cinzas: 0, pacOutros: 0, podOutros: 250, kcalOutros: 0, densidade: 0.6, disponivel: false, nota: 'Adoçante intenso ~250× a sacarose — use décimos de grama (ex.: 0,4 g). Não dá corpo nem PAC. Não usar para menores de 2 anos.' },
+  { cat: 'Adoçantes', nome: 'Polidextrose', agua: 0.1, gordura: 0, proteina: 0, lactose: 0, sacarose: 0, dextrose: 0, outrosAcucares: 0, outrosSolidos: 0.9, cinzas: 0, pacOutros: 0, podOutros: 0, densidade: 0.6, disponivel: false, nota: 'Fibra de corpo (~1 kcal/g): sobe sólidos sem doçura nem PAC — dupla clássica com eritritol em versões sem açúcar.' },
+  { cat: 'Lácteos', nome: 'Whey protein isolado', agua: 0.05, gordura: 0.01, proteina: 0.88, lactose: 0.02, sacarose: 0, dextrose: 0, outrosAcucares: 0, outrosSolidos: 0.01, cinzas: 0.03, pacOutros: 1.7, podOutros: 1.2, densidade: 0.4, disponivel: false, nota: 'Isolado ~88% proteína. Entra FRIO, depois do aquecimento (acima de ~70 °C desnatura e empelota). Excesso deixa borrachudo.' },
+  { cat: 'Lácteos', nome: 'Iogurte desnatado', agua: 0.9, gordura: 0.002, proteina: 0.045, lactose: 0.045, sacarose: 0, dextrose: 0, outrosAcucares: 0, outrosSolidos: 0, cinzas: 0.008, pacOutros: 1.7, podOutros: 1.2, densidade: 1.04, nota: 'Valor médio de rótulos BR.' },
 ];
 
 const SEED_TARGETS = [
@@ -121,6 +130,8 @@ const SEED_TARGETS = [
   { tipo: 'Sorbet fruta', gorduraMin: 0, gorduraMax: 0.02, solidosMin: 0.28, solidosMax: 0.34, acucaresMin: 0.21, acucaresMax: 0.3, msnfMin: 0, msnfMax: 0.03, pacMin: 250, pacMax: 330, podMin: 165, podMax: 215, nota: 'Mais PAC para compensar água/fruta; sem gordura.' },
   { tipo: 'Gelato fruta com leite', gorduraMin: 0.03, gorduraMax: 0.07, solidosMin: 0.32, solidosMax: 0.38, acucaresMin: 0.17, acucaresMax: 0.23, msnfMin: 0.05, msnfMax: 0.11, pacMin: 240, pacMax: 300, podMin: 145, podMax: 185, nota: 'Para cupuaçu, manga, bacuri com base láctea.' },
   { tipo: 'Gelato chocolate', gorduraMin: 0.06, gorduraMax: 0.1, solidosMin: 0.38, solidosMax: 0.43, acucaresMin: 0.16, acucaresMax: 0.22, msnfMin: 0.08, msnfMax: 0.12, pacMin: 240, pacMax: 300, podMin: 145, podMax: 185, nota: 'Sólidos de cacau pedem mais sólidos totais e PAC (referências: Underbelly/escola italiana); gordura inclui manteiga de cacau.' },
+  { tipo: 'Gelato FIT proteico', gorduraMin: 0.015, gorduraMax: 0.045, solidosMin: 0.26, solidosMax: 0.34, acucaresMin: 0.08, acucaresMax: 0.16, msnfMin: 0.08, msnfMax: 0.12, pacMin: 240, pacMax: 320, podMin: 130, podMax: 165, proteinaMin: 0.06, proteinaMax: 0.1, nota: 'Estilo Halo Top: eritritol+stevia no lugar do açúcar, whey para proteína. Açúcares totais aqui incluem polióis (tecnicamente contam no balanço, não como açúcar nutricional). Whey entra frio; eritritol tem limite laxativo.' },
+  { tipo: 'Fruta pura (bebê)', gorduraMin: 0, gorduraMax: 0.06, solidosMin: 0.12, solidosMax: 0.32, acucaresMin: 0.05, acucaresMax: 0.18, msnfMin: 0, msnfMax: 0.05, pacMin: 80, pacMax: 350, podMin: 60, podMax: 220, nota: 'Só fruta: sem açúcar adicionado e SEM adoçantes (recomendação SBP/OMS para menores de 2 anos; mel proibido antes de 1 ano). Textura mais dura que gelato — bater congelado e servir na hora. Confirme com a pediatra. Faixas largas: aqui os índices são orientativos.' },
 ];
 
 // Diagnóstico de defeitos: sintoma → causa provável → correção na fórmula.
@@ -167,6 +178,52 @@ const SEED_RECIPES = [
       'Bater na sorveteira sem adicionar Amarena durante o batimento.',
       'Fazer o variegato no envase: pote frio, camada de gelato, fios de calda e cerejas, nova camada de gelato. Passar uma espátula só 1–2 vezes, sem misturar.',
       'Levar ao freezer para endurecimento final. Temperar alguns minutos antes de servir.',
+    ],
+  },
+  {
+    id: 'r-fit-baunilha',
+    familia: 'FIT proteico de baunilha',
+    versao: '1.0',
+    tipo: 'Gelato FIT proteico',
+    data: '2026-07-17',
+    obs: 'Receita-modelo da linha FIT (~75 kcal/100 g): eritritol + stevia no lugar do açúcar, whey para proteína. Eritritol tem limite laxativo (~0,5 g/kg/dia); ajuste a stevia ao seu paladar em décimos de grama.',
+    itens: [
+      { etapa: 'Base', nome: 'Leite desnatado (médio)', g: 650 },
+      { etapa: 'Base', nome: 'Creme de leite 35%', g: 50 },
+      { etapa: 'Base', nome: 'Whey protein isolado', g: 42 },
+      { etapa: 'Base', nome: 'Eritritol', g: 70 },
+      { etapa: 'Base', nome: 'Inulina', g: 45 },
+      { etapa: 'Base', nome: 'Goma guar', g: 2.5 },
+      { etapa: 'Base', nome: 'Pasta de baunilha', g: 6 },
+      { etapa: 'Base', nome: 'Stevia em pó (glicosídeos)', g: 0.3 },
+      { etapa: 'Base', nome: 'Sal', g: 0.5 },
+    ],
+    preparo: [
+      'Misturar os secos SEM o whey e sem a stevia: eritritol, inulina, goma guar e sal.',
+      'Aquecer o leite com o creme; adicionar os secos aos poucos, mexendo. Levar a 70–75 °C.',
+      'Resfriar rápido em banho de gelo até ficar frio de verdade (whey não pode entrar quente).',
+      'Bater o whey e a stevia na base fria com mixer, sem espumar demais; acertar doçura provando (stevia em décimos de grama).',
+      'Adicionar a baunilha, maturar 4–12 h na geladeira.',
+      'Bater na sorveteira. FIT endurece mais rápido no freezer: sirva com 5–10 min de tempero fora.',
+    ],
+  },
+  {
+    id: 'r-bebe-manga-banana',
+    familia: 'Fruta pura — manga e banana (bebê)',
+    versao: '1.0',
+    tipo: 'Fruta pura (bebê)',
+    data: '2026-07-17',
+    obs: 'Para o pequeno (10 meses): só fruta, sem açúcar e sem NENHUM adoçante (recomendação para <2 anos). Banana e manga dão cremosidade natural. Servir logo após bater. Confirme com a pediatra.',
+    itens: [
+      { etapa: 'Base', nome: 'Banana', g: 350 },
+      { etapa: 'Base', nome: 'Manga', g: 350 },
+      { etapa: 'Base', nome: 'Limão suco', g: 15 },
+    ],
+    preparo: [
+      'Congelar banana e manga em cubos por 4 h ou mais (banana madura = mais cremoso e mais doce natural).',
+      'Bater os cubos congelados com o limão no processador, raspando as laterais, até virar um creme liso (2–4 min).',
+      'Servir na hora, cremoso. Se quiser mais firme, 20–30 min de freezer — não mais, porque endurece.',
+      'Sobrou? Congele em porções pequenas e rebata antes de servir.',
     ],
   },
 ];

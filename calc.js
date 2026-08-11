@@ -19,31 +19,38 @@ function itemComposition(item, ingredients) {
     return { g: 0, agua: 0, gordura: 0, proteina: 0, lactose: 0, sacarose: 0, dextrose: 0, outrosAcucares: 0, outrosSolidos: 0, cinzas: 0, solidos: 0, pac: 0, pod: 0 };
   }
   const agua = g * ing.agua;
+  const gordura = g * ing.gordura;
+  const proteina = g * ing.proteina;
   const lactose = g * ing.lactose;
   const sacarose = g * ing.sacarose;
   const dextrose = g * ing.dextrose;
   const outrosAcucares = g * ing.outrosAcucares;
+  const outrosSolidos = g * ing.outrosSolidos;
   return {
     g,
     agua,
-    gordura: g * ing.gordura,
-    proteina: g * ing.proteina,
+    gordura,
+    proteina,
     lactose,
     sacarose,
     dextrose,
     outrosAcucares,
-    outrosSolidos: g * ing.outrosSolidos,
+    outrosSolidos,
     cinzas: g * ing.cinzas,
     solidos: g - agua,
     pac: lactose * PAC_LACTOSE + sacarose * 1 + dextrose * 1.9 + outrosAcucares * ing.pacOutros,
     pod: lactose * POD_LACTOSE + sacarose * 1 + dextrose * 0.7 + outrosAcucares * ing.podOutros,
+    // estimativa calórica: 9/4/4; "outros açúcares" usa kcal do ingrediente
+    // (polióis têm menos: eritritol 0,2; xilitol 2,4); fibra/sólidos ~2 kcal/g
+    kcal: 9 * gordura + 4 * (proteina + lactose + sacarose + dextrose) +
+      (ing.kcalOutros != null ? ing.kcalOutros : 4) * outrosAcucares + 2 * outrosSolidos,
   };
 }
 
 // scope: 'base' (exclui Variegato — o que vai à sorveteira) ou 'final' (tudo)
 function computeMetrics(itens, ingredients, scope) {
   const rows = itens.filter((it) => (scope === 'base' ? it.etapa !== 'Variegato' : true));
-  const t = { g: 0, agua: 0, gordura: 0, proteina: 0, lactose: 0, sacarose: 0, dextrose: 0, outrosAcucares: 0, outrosSolidos: 0, cinzas: 0, solidos: 0, pac: 0, pod: 0 };
+  const t = { g: 0, agua: 0, gordura: 0, proteina: 0, lactose: 0, sacarose: 0, dextrose: 0, outrosAcucares: 0, outrosSolidos: 0, cinzas: 0, solidos: 0, pac: 0, pod: 0, kcal: 0 };
   for (const it of rows) {
     const c = itemComposition(it, ingredients);
     for (const k of Object.keys(t)) t[k] += c[k];
@@ -59,6 +66,7 @@ function computeMetrics(itens, ingredients, scope) {
     solidos: t.solidos / t.g,
     pac: (t.pac / t.g) * 1000,
     pod: (t.pod / t.g) * 1000,
+    kcal: (t.kcal / t.g) * 100,
   };
 }
 
@@ -67,7 +75,8 @@ const METRIC_DEFS = [
   { key: 'peso', label: 'Peso total', unit: 'g', kind: 'peso' },
   { key: 'agua', label: 'Água', unit: '%', kind: 'pct' },
   { key: 'gordura', label: 'Gordura', unit: '%', kind: 'pct', alvo: ['gorduraMin', 'gorduraMax'] },
-  { key: 'proteina', label: 'Proteína', unit: '%', kind: 'pct' },
+  { key: 'proteina', label: 'Proteína', unit: '%', kind: 'pct', alvo: ['proteinaMin', 'proteinaMax'] },
+  { key: 'kcal', label: 'Calorias (estim.)', unit: 'kcal/100 g', kind: 'kcal' },
   { key: 'msnf', label: 'MSNF aprox.', unit: '%', kind: 'pct', alvo: ['msnfMin', 'msnfMax'] },
   { key: 'acucares', label: 'Açúcares totais', unit: '%', kind: 'pct', alvo: ['acucaresMin', 'acucaresMax'] },
   { key: 'solidos', label: 'Sólidos totais', unit: '%', kind: 'pct', alvo: ['solidosMin', 'solidosMax'] },
