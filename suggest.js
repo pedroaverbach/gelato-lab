@@ -67,8 +67,8 @@ function optimizeRecipe(recipe, ingredients, targets) {
   const isSorbet = /sorbet/i.test(recipe.tipo);
   // Alavancas neutras de sabor: não mexem no perfil da receita, só no balanço.
   const levers = (isSorbet
-    ? ['Sacarose', 'Dextrose monohidratada', 'Frutose', 'Maltodextrina', 'Água']
-    : ['Sacarose', 'Dextrose monohidratada', 'Frutose', 'Maltodextrina', 'Leite em pó desnatado', 'Água']
+    ? ['Sacarose', 'Dextrose monohidratada', 'Frutose', 'Glicose em pó DE40', 'Maltodextrina', 'Água']
+    : ['Sacarose', 'Dextrose monohidratada', 'Frutose', 'Glicose em pó DE40', 'Maltodextrina', 'Leite em pó desnatado', 'Água']
   ).filter((n) => ingredientByName(ingredients, n))
     // despensa: alavanca só entra se o ingrediente está disponível OU já na receita (para reduzir)
     .filter((n) => estaDisponivel(ingredients, n) || baseGrams(recipe.itens, n) > 0);

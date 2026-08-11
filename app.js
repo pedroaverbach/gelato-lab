@@ -160,7 +160,7 @@ function renderRecipes() {
   let html = `
     <div class="screen-head">
       <div>
-        <div class="brand"><img src="icon-192.png?v=10" alt="" /><span class="eyebrow">Gelato Lab</span></div>
+        <div class="brand"><img src="icon-192.png?v=11" alt="" /><span class="eyebrow">Gelato Lab</span></div>
         <h1>Receitas</h1>
       </div>
       <button class="btn primary" data-action="new-recipe">+ Nova</button>
@@ -599,14 +599,19 @@ function buildSorbetRecipe(frutaNome, total) {
   }
   const sac = Math.round(S * (1 - share));
   const dex = Math.round(S * share);
+  let itens = montar(sac, dex).map((it) => ({ ...it, g: Math.round(it.g * 10) / 10 }));
+  // passa o otimizador por cima: fecha também POD e sólidos, não só açúcares/PAC
+  const combo = optimizeRecipe({ tipo: 'Sorbet fruta', itens }, db.ingredients, db.targets);
+  if (combo) itens = applyMove(itens, combo.move);
+  itens = itens.filter((it) => it.g > 0.05).map((it) => ({ ...it, g: Math.round(it.g * 10) / 10 }));
   return {
     id: uid(),
     familia: `Sorbet de ${frutaNome.toLowerCase().replace(' (polpa)', '')}`,
     versao: '1.0',
     tipo: 'Sorbet fruta',
     data: todayISO(),
-    obs: 'Gerado pelo assistente de sorbet (método Corvitto adaptado). Prove a fruta antes: se estiver pouco doce ou muito ácida, ajuste açúcar e limão no editor.',
-    itens: montar(sac, dex).map((it) => ({ ...it, g: Math.round(it.g * 10) / 10 })),
+    obs: 'Gerado pelo assistente de sorbet (método Corvitto adaptado + correção combinada). Prove a fruta antes: se estiver pouco doce ou muito ácida, ajuste açúcar e limão no editor.',
+    itens,
     preparo: [
       'Misturar os secos: sacarose, dextrose e goma guar (a goma dispersa nos açúcares não empelota).',
       'Aquecer a água a 45–50 °C e dissolver os secos mexendo bem (para pasteurizar, levar a 70–75 °C).',
