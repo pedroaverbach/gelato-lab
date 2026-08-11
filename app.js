@@ -169,15 +169,15 @@ function renderRecipes() {
   let html = `
     <div class="screen-head">
       <div>
-        <div class="brand"><img src="icon-192.png?v=12" alt="" /><span class="eyebrow">Gelato Lab</span></div>
+        <div class="brand"><img src="icon-192.png?v=13" alt="" /><span class="eyebrow">Gelato Lab</span></div>
         <h1>Receitas</h1>
       </div>
       <button class="btn primary" data-action="new-recipe">+ Nova</button>
     </div>`;
   html += `
     <button class="card recipe-card" data-action="open-sorbet">
-      <div class="fam"><h3>Assistente de sorbet</h3><span class="ver">✨</span></div>
-      <div class="meta">Escolha uma fruta e o app monta a fórmula balanceada (método Corvitto).</div>
+      <div class="fam"><h3>Assistentes de receita</h3><span class="ver">✨</span></div>
+      <div class="meta">Sorbet de fruta, gelato FIT proteico ou fruta pura para bebê — escolha o sabor e o app monta a fórmula balanceada.</div>
     </button>`;
   if (!sorted.length) {
     html += `<div class="empty"><h3>Nenhuma receita ainda</h3><p>Toque em “+ Nova” para formular a primeira.</p></div>`;
@@ -563,25 +563,123 @@ function renderCook() {
     </div>`;
 }
 
-// ---------- tela: assistente de sorbet ----------
+// ---------- tela: assistentes de receita ----------
+let assistTipo = 'sorbet';
+
 function renderSorbet() {
   const frutas = db.ingredients.filter((i) => i.cat === 'Frutas');
+  const notas = {
+    sorbet: 'Método Corvitto adaptado + correção combinada: ~50% de fruta, água e açúcares calculados para os alvos de “Sorbet fruta”. Frutas muito ácidas (limão, maracujá) “desativam” parte do estabilizante — vale subir um pouco a goma.',
+    fit: 'Estilo Halo Top (~75 kcal/100 g): leite desnatado + whey + eritritol + inulina, stevia ajustada por último para a doçura. Lista de compras se faltar: eritritol, whey isolado, inulina e stevia. Atenção ao limite laxativo do eritritol (~0,5 g/kg de peso/dia).',
+    bebe: 'Só fruta — sem açúcar adicionado e SEM adoçantes (recomendação SBP/OMS para menores de 2 anos). A banana entra como base cremosa. Bater congelado e servir na hora. Confirme com a pediatra.',
+  };
+  const fitExtra = assistTipo === 'fit' ? '<option value="__baunilha__">Baunilha (sem fruta)</option>' : '';
   app.innerHTML = `
     <div class="topbar">
       <button class="icon-btn" data-action="back-recipes" aria-label="Voltar">←</button>
-      <h2>Assistente de sorbet</h2>
+      <h2>Assistentes de receita</h2>
     </div>
     <div class="card">
-      <p class="note" style="margin:0 0 12px">Método Corvitto adaptado: ~50% de fruta, água, e a dupla sacarose + dextrose calculada para cair no centro dos alvos de “Sorbet fruta” (açúcares e PAC). Depois refine no editor como qualquer receita.</p>
-      <label class="field"><span class="lbl">Fruta</span>
-        <select id="sorbet-fruta">${frutas.map((f) => `<option>${esc(f.nome)}</option>`).join('')}</select></label>
-      <label class="field"><span class="lbl">Peso total do sorbet (g)</span>
-        <input id="sorbet-total" inputmode="numeric" class="num" value="1000" /></label>
+      <label class="field"><span class="lbl">Tipo</span>
+        <select id="assist-tipo">
+          <option value="sorbet" ${assistTipo === 'sorbet' ? 'selected' : ''}>Sorbet de fruta</option>
+          <option value="fit" ${assistTipo === 'fit' ? 'selected' : ''}>Gelato FIT proteico</option>
+          <option value="bebe" ${assistTipo === 'bebe' ? 'selected' : ''}>Fruta pura (bebê, sem açúcar)</option>
+        </select></label>
+      <label class="field"><span class="lbl">${assistTipo === 'fit' ? 'Sabor' : 'Fruta'}</span>
+        <select id="sorbet-fruta">${fitExtra}${frutas.map((f) => `<option>${esc(f.nome)}</option>`).join('')}</select></label>
+      <label class="field"><span class="lbl">Peso total (g)</span>
+        <input id="sorbet-total" inputmode="numeric" class="num" value="${assistTipo === 'bebe' ? 700 : 1000}" /></label>
+      <p class="note" style="margin:0 0 12px">${notas[assistTipo]}</p>
       <button class="btn primary block" data-action="gen-sorbet">Gerar receita</button>
-    </div>
-    <div class="card">
-      <p class="note" style="margin:0">Dica da pesquisa: frutas muito ácidas (limão, taperebá, maracujá) “desativam” parte do estabilizante e dão textura mais seca — vale subir um pouco a goma. E o PAC é guia, não dogma: manga endurece mais que tangerina com açúcar parecido (fibra influi).</p>
     </div>`;
+}
+
+// FIT: monta o esqueleto e otimiza com as alavancas da linha FIT;
+// a stevia entra por último, analiticamente (décimos de grama, só mexe no POD).
+function buildFitRecipe(frutaNome, total) {
+  const t = db.targets.find((x) => x.tipo === 'Gelato FIT proteico');
+  if (!t) return null;
+  const s = total / 1000;
+  const itens = [];
+  const add = (nome, g, casas = 1) => {
+    const v = Math.round(g * Math.pow(10, casas)) / Math.pow(10, casas);
+    if (v > 0) itens.push({ etapa: 'Base', nome, g: v });
+  };
+  if (frutaNome) {
+    add(frutaNome, 200 * s);
+    add('Leite desnatado (médio)', 470 * s);
+  } else {
+    add('Leite desnatado (médio)', 650 * s);
+    add('Pasta de baunilha', 6 * s);
+  }
+  add('Creme de leite 35%', 45 * s);
+  add('Whey protein isolado', 42 * s);
+  add('Eritritol', 70 * s);
+  add('Inulina', 45 * s);
+  add('Goma guar', 2.5 * s);
+  add('Sal', 0.5 * s);
+  let final = itens;
+  const combo = optimizeRecipe({ tipo: 'Gelato FIT proteico', itens }, db.ingredients, db.targets, {
+    ignorePantry: true,
+    skipKeys: ['pod'],
+    levers: ['Leite desnatado (médio)', 'Creme de leite 35%', 'Whey protein isolado', 'Eritritol', 'Inulina', 'Água'],
+  });
+  if (combo) final = applyMove(itens, combo.move);
+  const mkStevia = (x) => ({ type: 'add', nome: 'Stevia em pó (glicosídeos)', x });
+  const sol = solveMove(final, db.ingredients, mkStevia, 'pod', (t.podMin + t.podMax) / 2, 3 * s);
+  if (sol && sol.x >= 0.05) final = applyMove(final, mkStevia(Math.round(sol.x * 10) / 10));
+  // reescala ao peso pedido (proporção não muda nenhum índice)
+  const peso = final.reduce((acc, it) => acc + it.g, 0);
+  const fator = peso > 0 ? total / peso : 1;
+  final = final
+    .filter((it) => it.g > 0.04)
+    .map((it) => ({ ...it, g: Math.round(it.g * fator * 10) / 10 }));
+  const sabor = frutaNome ? frutaNome.toLowerCase().replace(' (polpa)', '') : 'baunilha';
+  return {
+    id: uid(),
+    familia: `FIT de ${sabor}`,
+    versao: '1.0',
+    tipo: 'Gelato FIT proteico',
+    data: todayISO(),
+    obs: 'Gerado pelo assistente FIT. Whey entra FRIO (desnatura acima de ~70 °C); acerte a stevia provando, em décimos de grama. Eritritol tem limite laxativo (~0,5 g/kg de peso/dia).',
+    itens: final,
+    preparo: [
+      'Misturar os secos SEM o whey e sem a stevia: eritritol, inulina, goma guar e sal.',
+      frutaNome ? 'Aquecer o leite com o creme e os secos a 70–75 °C, mexendo.' : 'Aquecer o leite com o creme e os secos a 70–75 °C, mexendo.',
+      'Resfriar rápido em banho de gelo até ficar bem frio.',
+      'Bater o whey e a stevia na base fria com mixer, sem espumar demais; provar e acertar a doçura.',
+      frutaNome ? 'Misturar a fruta (polpa fria) e homogeneizar.' : 'Adicionar a pasta de baunilha e homogeneizar.',
+      'Maturar 4–12 h na geladeira e bater na sorveteira.',
+      'FIT endurece mais rápido no freezer: temperar 5–10 min fora antes de servir.',
+    ],
+  };
+}
+
+// Bebê: só fruta — banana como base cremosa + fruta escolhida + limão.
+function buildBebeRecipe(frutaNome, total) {
+  const parceira = frutaNome === 'Banana' ? 'Manga' : 'Banana';
+  const itens = [
+    { etapa: 'Base', nome: parceira, g: Math.round(total * 0.49) },
+    { etapa: 'Base', nome: frutaNome, g: Math.round(total * 0.49) },
+    { etapa: 'Base', nome: 'Limão suco', g: Math.round(total * 0.02) },
+  ];
+  const sabor = frutaNome.toLowerCase().replace(' (polpa)', '');
+  return {
+    id: uid(),
+    familia: `Fruta pura — ${sabor} (bebê)`,
+    versao: '1.0',
+    tipo: 'Fruta pura (bebê)',
+    data: todayISO(),
+    obs: 'Só fruta, sem açúcar e sem NENHUM adoçante (recomendação para <2 anos). A banana dá a cremosidade. Servir logo após bater. Confirme com a pediatra.',
+    itens,
+    preparo: [
+      'Congelar as frutas em cubos por 4 h ou mais (quanto mais madura a banana, mais cremoso e doce natural).',
+      'Bater os cubos congelados com o limão no processador, raspando as laterais, até virar um creme liso (2–4 min).',
+      'Servir na hora. Se quiser mais firme, 20–30 min de freezer — não mais.',
+      'Sobras: congelar em porções pequenas e rebater antes de servir.',
+    ],
+  };
 }
 
 function buildSorbetRecipe(frutaNome, total) {
@@ -919,9 +1017,13 @@ app.addEventListener('click', (e) => {
   if (a === 'gen-sorbet') {
     const fruta = document.getElementById('sorbet-fruta').value;
     const total = Math.max(300, parseNum(document.getElementById('sorbet-total').value) || 1000);
-    const nr = buildSorbetRecipe(fruta, total);
-    if (!nr) return toast('Não consegui balancear — confira os alvos de Sorbet fruta');
-    db.recipes.push(nr); saveDb(); go('editor', nr.id); toast('Sorbet balanceado — refine à vontade');
+    let nr = null;
+    if (assistTipo === 'fit') nr = buildFitRecipe(fruta === '__baunilha__' ? null : fruta, total);
+    else if (assistTipo === 'bebe') nr = buildBebeRecipe(fruta, total);
+    else nr = buildSorbetRecipe(fruta, total);
+    if (!nr) return toast('Não consegui balancear — confira os alvos deste tipo');
+    db.recipes.push(nr); saveDb(); go('editor', nr.id);
+    toast(assistTipo === 'bebe' ? 'Receita de fruta pura criada' : 'Receita balanceada — refine à vontade');
   }
 
   if (a === 'toggle-etapa' && r) {
@@ -1059,6 +1161,10 @@ app.addEventListener('click', (e) => {
 app.addEventListener('change', (e) => {
   const el = e.target;
   const r = currentRecipe();
+  if (el.id === 'assist-tipo') {
+    assistTipo = el.value;
+    renderSorbet();
+  }
   if (el.dataset.field && r) {
     r[el.dataset.field] = el.value;
     saveDb();

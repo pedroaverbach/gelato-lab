@@ -59,29 +59,34 @@ function applyMove(itens, move) {
 // métricas dentro do alvo, mexendo o mínimo possível. Busca por descida de
 // coordenadas com passo decrescente — determinística e rápida.
 // ---------------------------------------------------------------------------
-function optimizeRecipe(recipe, ingredients, targets) {
+// opts (para os assistentes): levers = alavancas customizadas;
+// ignorePantry = ignora a despensa; skipKeys = métricas fora da otimização.
+function optimizeRecipe(recipe, ingredients, targets, opts = {}) {
   const target = targets.find((t) => t.tipo === recipe.tipo);
   const before = judgedMetrics(recipe.itens, ingredients);
   if (!target || !before) return null;
 
   const isSorbet = /sorbet/i.test(recipe.tipo);
   // Alavancas neutras de sabor: não mexem no perfil da receita, só no balanço.
-  const levers = (isSorbet
+  let levers = (opts.levers || (isSorbet
     ? ['Sacarose', 'Dextrose monohidratada', 'Frutose', 'Glicose em pó DE40', 'Maltodextrina', 'Água']
-    : ['Sacarose', 'Dextrose monohidratada', 'Frutose', 'Glicose em pó DE40', 'Maltodextrina', 'Leite em pó desnatado', 'Whey protein isolado', 'Eritritol', 'Água']
-  ).filter((n) => ingredientByName(ingredients, n))
+    : ['Sacarose', 'Dextrose monohidratada', 'Frutose', 'Glicose em pó DE40', 'Maltodextrina', 'Leite em pó desnatado', 'Whey protein isolado', 'Eritritol', 'Água'])
+  ).filter((n) => ingredientByName(ingredients, n));
+  if (!opts.ignorePantry) {
     // despensa: alavanca só entra se o ingrediente está disponível OU já na receita (para reduzir)
-    .filter((n) => estaDisponivel(ingredients, n) || baseGrams(recipe.itens, n) > 0);
+    levers = levers.filter((n) => estaDisponivel(ingredients, n) || baseGrams(recipe.itens, n) > 0);
+  }
 
   const lo = {};
   const hi = {};
   for (const n of levers) {
     lo[n] = -baseGrams(recipe.itens, n); // pode reduzir até zerar o que existe
     // sem na despensa: só reduzir (não pode adicionar o que não se tem)
-    hi[n] = estaDisponivel(ingredients, n) ? before.peso * 0.25 : 0;
+    hi[n] = opts.ignorePantry || estaDisponivel(ingredients, n) ? before.peso * 0.25 : 0;
   }
 
-  const METR = METRIC_DEFS.filter((d) => d.alvo && target[d.alvo[0]] != null && target[d.alvo[1]] != null);
+  const skip = new Set(opts.skipKeys || []);
+  const METR = METRIC_DEFS.filter((d) => d.alvo && target[d.alvo[0]] != null && target[d.alvo[1]] != null && !skip.has(d.key));
   const toMove = (d) => ({
     type: 'multi',
     changes: levers.filter((n) => Math.abs(d[n]) > 1e-9).map((n) => ({ nome: n, delta: d[n] })),
