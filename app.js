@@ -169,7 +169,7 @@ function renderRecipes() {
   let html = `
     <div class="screen-head">
       <div>
-        <div class="brand"><img src="icon-192.png?v=13" alt="" /><span class="eyebrow">Gelato Lab</span></div>
+        <div class="brand"><img src="icon-192.png?v=14" alt="" /><span class="eyebrow">Gelato Lab</span></div>
         <h1>Receitas</h1>
       </div>
       <button class="btn primary" data-action="new-recipe">+ Nova</button>
@@ -329,6 +329,8 @@ function renderMetricsPanel() {
   }
   let html = '';
   for (const def of METRIC_DEFS) {
+    // Álcool só aparece quando a receita tem álcool
+    if (def.key === 'alcool' && m.alcool < 0.0005) continue;
     // POD é julgado no produto final (doçura do que se come), nas duas visões
     const isPod = def.key === 'pod';
     const v = isPod ? (mFinal || m).pod : m[def.key];
@@ -768,15 +770,15 @@ function renderIngredients() {
 }
 
 const ING_FIELDS = [
-  ['agua', 'Água'], ['gordura', 'Gordura'], ['proteina', 'Proteína'], ['lactose', 'Lactose'],
-  ['sacarose', 'Sacarose'], ['dextrose', 'Dextrose'], ['outrosAcucares', 'Outros açúcares'],
-  ['outrosSolidos', 'Outros sólidos'], ['cinzas', 'Cinzas/minerais'],
+  ['agua', 'Água'], ['alcool', 'Álcool (massa)'], ['gordura', 'Gordura'], ['proteina', 'Proteína'],
+  ['lactose', 'Lactose'], ['sacarose', 'Sacarose'], ['dextrose', 'Dextrose'],
+  ['outrosAcucares', 'Outros açúcares'], ['outrosSolidos', 'Outros sólidos'], ['cinzas', 'Cinzas/minerais'],
 ];
 
 function renderIngEdit() {
   const isNew = route.id == null;
   const ing = isNew
-    ? { cat: 'Outros', nome: '', agua: 0, gordura: 0, proteina: 0, lactose: 0, sacarose: 0, dextrose: 0, outrosAcucares: 0, outrosSolidos: 0, cinzas: 0, pacOutros: 1.7, podOutros: 1.2, densidade: 1, nota: '', disponivel: true }
+    ? { cat: 'Outros', nome: '', agua: 0, alcool: 0, gordura: 0, proteina: 0, lactose: 0, sacarose: 0, dextrose: 0, outrosAcucares: 0, outrosSolidos: 0, cinzas: 0, pacOutros: 1.7, podOutros: 1.2, densidade: 1, nota: '', disponivel: true }
     : db.ingredients[route.id];
   if (!ing) return go('ingredients');
   const cats = [...new Set(db.ingredients.map((i) => i.cat))];
@@ -799,7 +801,7 @@ function renderIngEdit() {
       <div class="grid-3">
         ${ING_FIELDS.map(([k, lbl]) => `
           <label class="field"><span class="lbl">${lbl} g</span>
-            <input inputmode="decimal" class="num" data-ing="${k}" value="${fmt(ing[k] * 100, 1)}" /></label>`).join('')}
+            <input inputmode="decimal" class="num" data-ing="${k}" value="${fmt((ing[k] || 0) * 100, 1)}" /></label>`).join('')}
       </div>
       <div class="divider"></div>
       <p class="note">Coeficientes aplicados só à parcela “outros açúcares” (sacarose = 1,0).</p>

@@ -7,6 +7,9 @@
 // MSNF = (proteína+lactose+cinzas) ÷ peso.
 const PAC_LACTOSE = 1.0;
 const POD_LACTOSE = 0.16;
+// Etanol: o anticongelante mais potente (342/46 da massa molar). Não é água
+// nem sólido; 7 kcal/g; não adoça.
+const PAC_ETANOL = 7.4;
 
 function ingredientByName(ingredients, nome) {
   return ingredients.find((i) => i.nome === nome) || null;
@@ -26,6 +29,7 @@ function itemComposition(item, ingredients) {
   const dextrose = g * ing.dextrose;
   const outrosAcucares = g * ing.outrosAcucares;
   const outrosSolidos = g * ing.outrosSolidos;
+  const alcool = g * (ing.alcool || 0); // fração EM MASSA (36% vol ≈ 30% massa)
   return {
     g,
     agua,
@@ -37,20 +41,22 @@ function itemComposition(item, ingredients) {
     outrosAcucares,
     outrosSolidos,
     cinzas: g * ing.cinzas,
-    solidos: g - agua,
-    pac: lactose * PAC_LACTOSE + sacarose * 1 + dextrose * 1.9 + outrosAcucares * ing.pacOutros,
+    alcool,
+    // álcool não é sólido (nem água): evapora/flui, não dá corpo
+    solidos: g - agua - alcool,
+    pac: lactose * PAC_LACTOSE + sacarose * 1 + dextrose * 1.9 + outrosAcucares * ing.pacOutros + alcool * PAC_ETANOL,
     pod: lactose * POD_LACTOSE + sacarose * 1 + dextrose * 0.7 + outrosAcucares * ing.podOutros,
-    // estimativa calórica: 9/4/4; "outros açúcares" usa kcal do ingrediente
-    // (polióis têm menos: eritritol 0,2; xilitol 2,4); fibra/sólidos ~2 kcal/g
+    // estimativa calórica: 9/4/4 + álcool 7; "outros açúcares" usa kcal do
+    // ingrediente (polióis têm menos); fibra/sólidos ~2 kcal/g
     kcal: 9 * gordura + 4 * (proteina + lactose + sacarose + dextrose) +
-      (ing.kcalOutros != null ? ing.kcalOutros : 4) * outrosAcucares + 2 * outrosSolidos,
+      (ing.kcalOutros != null ? ing.kcalOutros : 4) * outrosAcucares + 2 * outrosSolidos + 7 * alcool,
   };
 }
 
 // scope: 'base' (exclui Variegato — o que vai à sorveteira) ou 'final' (tudo)
 function computeMetrics(itens, ingredients, scope) {
   const rows = itens.filter((it) => (scope === 'base' ? it.etapa !== 'Variegato' : true));
-  const t = { g: 0, agua: 0, gordura: 0, proteina: 0, lactose: 0, sacarose: 0, dextrose: 0, outrosAcucares: 0, outrosSolidos: 0, cinzas: 0, solidos: 0, pac: 0, pod: 0, kcal: 0 };
+  const t = { g: 0, agua: 0, gordura: 0, proteina: 0, lactose: 0, sacarose: 0, dextrose: 0, outrosAcucares: 0, outrosSolidos: 0, cinzas: 0, alcool: 0, solidos: 0, pac: 0, pod: 0, kcal: 0 };
   for (const it of rows) {
     const c = itemComposition(it, ingredients);
     for (const k of Object.keys(t)) t[k] += c[k];
@@ -59,6 +65,7 @@ function computeMetrics(itens, ingredients, scope) {
   return {
     peso: t.g,
     agua: t.agua / t.g,
+    alcool: t.alcool / t.g,
     gordura: t.gordura / t.g,
     proteina: t.proteina / t.g,
     msnf: (t.proteina + t.lactose + t.cinzas) / t.g,
@@ -74,6 +81,7 @@ function computeMetrics(itens, ingredients, scope) {
 const METRIC_DEFS = [
   { key: 'peso', label: 'Peso total', unit: 'g', kind: 'peso' },
   { key: 'agua', label: 'Água', unit: '%', kind: 'pct' },
+  { key: 'alcool', label: 'Álcool', unit: '%', kind: 'pct' },
   { key: 'gordura', label: 'Gordura', unit: '%', kind: 'pct', alvo: ['gorduraMin', 'gorduraMax'] },
   { key: 'proteina', label: 'Proteína', unit: '%', kind: 'pct', alvo: ['proteinaMin', 'proteinaMax'] },
   { key: 'kcal', label: 'Calorias (estim.)', unit: 'kcal/100 g', kind: 'kcal' },
